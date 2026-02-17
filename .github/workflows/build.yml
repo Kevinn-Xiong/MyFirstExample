@@ -1,29 +1,23 @@
-name: C++ Build
+name: Build C++
 
 on:
   push:
-    branches:
-      - "**"
+    branches: "**"
+  pull_request:
+    branches: [ main ]
 
 jobs:
-  build:
+  install:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install build tools
+      - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential
-
+          sudo apt-get install -y -f build-essential g++ cmake
+  build:
+    needs: install
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
       - name: Build project
-        run: |
-          if [ -f Makefile ]; then
-            make
-          else
-            echo "No Makefile found"
-            exit 1
-          fi
-
+        run: g++ -std=c++17 main.cpp
